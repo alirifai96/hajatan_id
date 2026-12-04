@@ -1,0 +1,17 @@
+{
+  "name": "Hajatan.ID — Buku Tamu Digital",
+  "short_name": "Hajatan.ID",
+  "description": "Catat tamu & amplop hajatan dari HP, tetap jalan walau sinyal hilang.",
+  "lang": "id",
+  "start_url": "./#/catat",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1F4D3A",
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
