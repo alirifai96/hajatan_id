@@ -4,6 +4,6 @@
    Setiap kali mengubah file di situs, naikkan juga VERSI di sini DAN di sw.js.
    ============================================================================ */
 window.CONFIG = {
-  GAS_API_URL: 'PASTE_URL_EXEC_DI_SINI',
+  GAS_API_URL: 'https://script.google.com/macros/s/AKfycbwUvScCCQ5bfkbNEXSD3UquHadJVhGKirZQGINpG7kVOyVoHrOW0fxiasvvs_OHkPsQsw/exec',
   VERSI: '1.0.0'
 };
