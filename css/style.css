@@ -325,6 +325,7 @@ img { max-width: 100%; display: block; }
 .ghead { display: none; }
 .fab-wrap { position: sticky; bottom: calc(var(--bn-h) + 14px + var(--safe-b)); display: flex; justify-content: flex-end; margin-top: 14px; pointer-events: none; }
 .fab-wrap .btn { pointer-events: auto; box-shadow: var(--sh-3); }
+.tb-export { display: none !important; }
 @media (min-width: 900px) {
   .glist { gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: var(--sh-1); }
   .ghead, .gi { display: grid; grid-template-columns: 60px 1.2fr 1.7fr 150px 110px 96px; align-items: center; gap: 12px; padding: 0 20px; }
@@ -343,7 +344,6 @@ img { max-width: 100%; display: block; }
   .fab-wrap { position: static; display: none; }
   .tb-export { display: inline-flex !important; }
 }
-.tb-export { display: none !important; }
 
 /* Ringkasan */
 .stat { padding: 22px; margin-bottom: 14px; position: relative; overflow: hidden; overflow: clip; }

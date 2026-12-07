@@ -3,7 +3,7 @@
    Navigasi: jaringan dulu (batas 3 dtk), cadangan index.html dari cache.
    API Google Apps Script TIDAK PERNAH di-cache.
    Naikkan VERSI setiap rilis (samakan dengan js/config.js). */
-var VERSI = '1.0.0';
+var VERSI = '1.0.1';
 var CACHE = 'hajatan-' + VERSI, CACHE_FONT = 'hajatan-font';
 var V = '?v=' + VERSI;
 var ASET = ['./', 'index.html', 'css/style.css' + V, 'js/config.js' + V, 'js/inti.js' + V, 'js/toko.js' + V, 'js/router.js' + V,
