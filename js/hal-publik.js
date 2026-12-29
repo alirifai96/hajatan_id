@@ -38,14 +38,14 @@ Router.daftar('beranda', {
     Q('set.public', {}).then(function (d) { if (d && !ctx.basi()) { $$('[data-biaya]', ctx.el).forEach(function (e) { e.textContent = rp(d.biaya_pro); }); $$('[data-batas]', ctx.el).forEach(function (e) { e.textContent = angka(d.batas_gratis); }); var l = $('.foot .links', ctx.el); if (d.wa_admin && l && !$('[data-wa]', l)) l.insertAdjacentHTML('beforeend', '<a class="gold" data-wa target="_blank" rel="noopener" href="' + waLink(d.wa_admin, 'Halo Admin Hajatan.ID, saya ingin bertanya.') + '">' + ik('msg', 'ic-sm') + ' Hubungi Admin</a>'); } }).catch(function () { });
     ctx.el.innerHTML =
       (API.siap() ? '' : '<div class="cfg-warn">' + ik('alert', 'ic-sm') + ' Backend belum dihubungkan — isi <b>GAS_API_URL</b> di <code>js/config.js</code>.</div>') +
-      '<nav class="nav-pub"><div class="in-w"><a class="brand" href="#/">' + ik('book') + 'Hajatan.ID</a><div class="links"><a class="tx" href="#fitur" data-gulir="fitur">Fitur</a><a class="tx" href="#harga" data-gulir="harga">Harga</a>' +
+      '<nav class="nav-pub"><div class="in-w"><a class="brand" href="#/" aria-label="Hajatan.ID — beranda">' + logoPenuh('nav-logo', 214) + '</a><div class="links"><a class="tx" href="#fitur" data-gulir="fitur">Fitur</a><a class="tx" href="#harga" data-gulir="harga">Harga</a>' +
       '<a class="btn btn-out btn-sm" href="#/masuk">Masuk</a><a class="btn btn-pri btn-sm" href="#/daftar">Daftar Gratis</a></div></div></nav>' +
       '<section class="hero"><svg class="orn-svg" viewBox="0 0 200 200" fill="none" stroke="currentColor"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="70"/><path d="M100 4v192M4 100h192M32 32l136 136M168 32 32 168"/></svg><div class="in-w"><div>' +
       '<span class="badge-hero"><span class="dot"></span>Solusi Buku Tamu Digital Modern</span>' +
       '<h1>Buku Tamu Digital untuk <span class="u">Hajatan</span> Anda</h1>' +
       '<p class="lead">Catat tamu &amp; amplop dari HP, tetap jalan walau sinyal hilang. Dirancang untuk keluarga Indonesia agar acara berjalan tenang, rapi, dan penuh kehangatan.</p>' +
       '<div class="cta"><a class="btn btn-pri btn-lg" href="#/daftar">Daftar Gratis ' + ik('arrowr', 'ic-sm') + '</a><a class="btn btn-sec btn-lg" href="#/masuk">Masuk</a></div></div>' +
-      '<div><div class="phone" aria-hidden="true"><div class="ph-h">' + ik('book', 'ic-sm') + 'Walimatul \'Urs <span class="chip c-ok" style="margin-left:auto;height:18px;font-size:9px">Online</span></div><div class="ph-b"><div class="ph-card">' +
+      '<div><div class="phone" aria-hidden="true"><div class="ph-h">' + logoIkon('ph-mark') + 'Walimatul \'Urs <span class="chip c-ok" style="margin-left:auto;height:18px;font-size:9px">Online</span></div><div class="ph-b"><div class="ph-card">' +
       '<div class="ph-l">Nama Tamu</div><div class="ph-in">Bpk. Hendra Wijaya</div><div class="ph-l">Alamat</div><div class="ph-in">Jl. Melati No. 4, Sukamaju</div><div class="ph-l">Amplop (Rp)</div><div class="ph-in mono" style="border-color:#1F4D3A;background:#F4FAF6">Rp 250.000</div><div class="ph-btn">✓ SIMPAN</div></div>' +
       '<div class="ph-card" style="display:flex;justify-content:space-between;font-size:10px"><span><b>Ibu Siti Aminah</b><br><span class="mono muted">10:42</span></span><span class="mono">Rp 150.000</span></div></div>' +
       '<div class="ph-nav"><span>Catat</span><span>Tamu</span><span>Ringkasan</span><span>Akun</span></div></div></div></div></section>' +
@@ -61,12 +61,12 @@ Router.daftar('beranda', {
       '<div class="step"><div class="n">3</div><h4>Unduh Laporan</h4><p>Ekspor Excel &amp; PDF berkop resmi</p></div></div></div></section>' +
       '<section class="sec alt" id="harga"><div class="in-w"><div class="sec-h"><h2>Pilihan Paket Transparan</h2><p>Bayar sekali per acara, tanpa biaya langganan bulanan.</p></div><div class="price">' +
       '<div class="card"><div class="pl">Gratis</div><div class="amt">Rp 0</div><p class="muted small">Cocok untuk acara syukuran kecil atau uji coba.</p><ul>' +
-      '<li>' + ik('checkc') + 'Sampai <span data-batas>' + angka(p.batas_gratis) + '</span> tamu</li><li>' + ik('checkc') + 'Pencatatan offline otomatis</li><li>' + ik('checkc') + 'Total amplop real-time</li><li>' + ik('checkc') + 'Bisa 2 HP sekaligus</li></ul>' +
+      '<li>' + ik('checkc') + '<span>Sampai <span data-batas>' + angka(p.batas_gratis) + '</span> tamu</span></li><li>' + ik('checkc') + 'Pencatatan offline otomatis</li><li>' + ik('checkc') + 'Total amplop real-time</li><li>' + ik('checkc') + 'Bisa 2 HP sekaligus</li></ul>' +
       '<a class="btn btn-out btn-block" href="#/daftar">Daftar Gratis</a></div>' +
       '<div class="card pro"><span class="chip c-pro-fill tag">Rekomendasi</span><div class="pl">Pro</div><div class="amt" data-biaya>' + rp(p.biaya_pro) + '</div><p class="muted small">Untuk resepsi pernikahan &amp; hajatan besar tanpa batas.</p><ul>' +
       '<li>' + ik('checkc') + 'Tamu tanpa batas</li><li>' + ik('checkc') + 'Ekspor XLSX &amp; PDF berkop</li><li>' + ik('checkc') + 'Semua fitur paket Gratis</li></ul>' +
       '<a class="btn btn-gold btn-block" href="#/daftar">Mulai</a></div></div></div></section>' +
-      '<footer class="foot"><div class="in-w"><span class="brand">Hajatan.ID</span><span class="small" style="opacity:.8">© ' + new Date().getFullYear() + ' Hajatan.ID. Seluruh hak cipta dilindungi.</span><div class="links">' +
+      '<footer class="foot"><div class="in-w"><span class="brand"><span class="mark-chip">' + logoIkon() + '</span>Hajatan.ID</span><span class="small" style="opacity:.8">© ' + new Date().getFullYear() + ' Hajatan.ID. Seluruh hak cipta dilindungi.</span><div class="links">' +
       '<a href="#/privasi">Kebijakan Privasi</a><a href="#/syarat">Syarat Penggunaan</a>' + (p.wa_admin ? '<a class="gold" href="' + waLink(p.wa_admin, 'Halo Admin Hajatan.ID, saya ingin bertanya.') + '" target="_blank" rel="noopener" data-wa>' + ik('msg', 'ic-sm') + ' Hubungi Admin</a>' : '') + '</div></div></footer>';
     ctx.on('click', '[data-gulir]', function (e, t) { e.preventDefault(); var s = document.getElementById(t.dataset.gulir); if (s) s.scrollIntoView({ behavior: 'smooth' }); });
   }
@@ -79,8 +79,8 @@ Router.daftar('daftar', {
   render: function (ctx) {
     API.hangatkan('pub');
     var p = setPublik();
-    ctx.el.innerHTML = '<div class="auth-wrap"><div class="auth"><div class="card"><a class="brand" href="#/">' + ik('book') + 'Hajatan.ID</a>' +
-      '<h2 style="margin-top:14px">Buat Akun Acara</h2><p class="sub">Gratis sampai ' + angka(p.batas_gratis) + ' tamu</p>' +
+    ctx.el.innerHTML = '<div class="auth-wrap"><div class="auth"><div class="card"><a class="brand auth-logo" href="#/" aria-label="Hajatan.ID — beranda">' + logoPenuh('', 240) + '</a>' +
+      '<h2>Buat Akun Acara</h2><p class="sub">Gratis sampai ' + angka(p.batas_gratis) + ' tamu</p>' +
       '<form id="f-daftar" novalidate><div class="sec-lbl">Akun</div>' +
       '<div class="field"><label for="d-u">Username</label><input class="in" id="d-u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="contoh: ahmad_siti" maxlength="20"><span class="help">Huruf kecil, angka, atau _ (4–20 karakter)</span></div>' +
       '<div class="field"><label>Password</label>' + UI.pw('password', 'Minimal 6 karakter', 'new-password') + '<span class="help">Minimal 6 karakter</span></div>' +
@@ -135,7 +135,7 @@ Router.daftar('masuk', {
   render: function (ctx) {
     API.hangatkan('login');
     Q('set.public', {}).catch(function () { });
-    ctx.el.innerHTML = '<div class="auth-wrap"><div class="auth"><div id="m-alert"></div><div class="card"><a class="brand" href="#/">' + ik('book') + 'Hajatan.ID</a><div class="orn"></div>' +
+    ctx.el.innerHTML = '<div class="auth-wrap"><div class="auth"><div id="m-alert"></div><div class="card"><a class="brand auth-logo" href="#/" aria-label="Hajatan.ID — beranda">' + logoPenuh('', 240) + '</a>' +
       '<h2>Masuk</h2><p class="sub" style="color:var(--ink-2)">Kelola buku tamu acara Anda</p>' +
       '<form id="f-masuk" novalidate><div class="field"><label for="m-u">Username</label><input class="in" id="m-u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan username"></div>' +
       '<div class="field"><label>Password</label>' + UI.pw('password', 'Masukkan password') + '</div>' +
@@ -207,7 +207,7 @@ Router.daftar('ganti-password', {
 
 /* ---------------- PRIVASI & SYARAT ---------------- */
 function halTeks(judul, isi) {
-  return '<nav class="nav-pub"><div class="in-w"><a class="brand" href="#/">' + ik('book') + 'Hajatan.ID</a><div class="links"><a class="btn btn-sec btn-sm" href="javascript:history.back()">' + ik('arrowl', 'ic-sm') + 'Kembali</a></div></div></nav><div class="page-text"><h2>' + judul + '</h2>' + isi + '</div>';
+  return '<nav class="nav-pub"><div class="in-w"><a class="brand" href="#/" aria-label="Hajatan.ID — beranda">' + logoPenuh('nav-logo', 214) + '</a><div class="links"><a class="btn btn-sec btn-sm" href="javascript:history.back()">' + ik('arrowl', 'ic-sm') + 'Kembali</a></div></div></nav><div class="page-text"><h2>' + judul + '</h2>' + isi + '</div>';
 }
 Router.daftar('privasi', {
   akses: 'publik', shell: 'publik', judul: 'Kebijakan Privasi', kerangka: false,

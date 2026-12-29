@@ -3,12 +3,12 @@
    Navigasi: jaringan dulu (batas 3 dtk), cadangan index.html dari cache.
    API Google Apps Script TIDAK PERNAH di-cache.
    Naikkan VERSI setiap rilis (samakan dengan js/config.js). */
-var VERSI = '1.1.1';
+var VERSI = '1.2.0';
 var CACHE = 'hajatan-' + VERSI, CACHE_FONT = 'hajatan-font';
 var V = '?v=' + VERSI;
 var ASET = ['./', 'index.html', 'css/style.css' + V, 'js/config.js' + V, 'js/inti.js' + V, 'js/toko.js' + V, 'js/router.js' + V,
   'js/hal-publik.js' + V, 'js/hal-tenant.js' + V, 'js/hal-admin.js' + V, 'js/app.js' + V, 'js/ekspor.js' + V, 'js/qris.js' + V,
-  'manifest.webmanifest', 'ikon/favicon.svg', 'ikon/ikon-192.png', 'ikon/ikon-512.png', 'ikon/ikon-maskable-512.png', 'ikon/apple-touch-icon.png'];
+  'manifest.webmanifest', 'ikon/logo-hajatan-480.webp', 'ikon/logo-hajatan-900.webp', 'ikon/logo-mark-96.webp', 'ikon/logo-mark-192.webp', 'ikon/favicon-32.png', 'ikon/favicon-64.png', 'ikon/ikon-192.png', 'ikon/ikon-512.png', 'ikon/ikon-maskable-512.png', 'ikon/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

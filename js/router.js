@@ -62,7 +62,9 @@ var Router = {
       Shell.aktifkan(r.id, def, ctx);
       if (sama) window.scrollTo(0, gulir); else window.scrollTo(0, 0);
       ctx._nanti.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
+      if (window.Splash) Splash.tutup();
     }, function (er) {
+      if (window.Splash) Splash.tutup();
       clearTimeout(tSk);
       if (ctx.basi()) return;
       console.error(er);
@@ -119,13 +121,13 @@ var Shell = {
     var me = Sesi.me || {};
     var nav = MENU_T.map(function (m) { return '<a href="#/' + m.id + '" data-m="' + m.id + '">' + m.teks + '</a>'; }).join('');
     var bn = MENU_T.map(function (m) { return '<a href="#/' + m.id + '" data-m="' + m.id + '">' + ik(m.ikon) + '<span>' + m.teks + '</span></a>'; }).join('');
-    return '<header class="th"><div class="th-in"><a class="th-brand" href="#/catat">' + ik('book') + '<span class="th-acara" id="th-acara">' + esc(me.nama_acara || 'Hajatan.ID') + '</span></a>' +
+    return '<header class="th"><div class="th-in"><a class="th-brand" href="#/catat">' + logoIkon('th-mark') + '<span class="th-acara" id="th-acara">' + esc(me.nama_acara || 'Hajatan.ID') + '</span></a>' +
       '<span id="pill-sync" class="pill p-on"><span class="dot"></span>Online</span><nav class="th-nav">' + nav + '</nav></div></header>' +
       '<main id="isi" class="tmain"></main><nav class="bn" aria-label="Menu utama">' + bn + '</nav>';
   },
   htmlAdmin: function () {
     var nav = MENU_A.map(function (m) { return '<a href="#/' + m.id + '" data-m="' + m.id + '">' + ik(m.ikon) + '<span>' + m.teks + '</span>' + (m.badge ? '<span class="bdg hide" id="bdg-bayar"></span>' : '') + '</a>'; }).join('');
-    return '<div class="adm" id="adm"><aside class="side"><a class="brand" href="#/admin">' + ik('book') + 'Hajatan.ID Admin</a><nav>' + nav +
+    return '<div class="adm" id="adm"><aside class="side"><a class="brand" href="#/admin"><span class="mark-chip">' + logoIkon() + '</span><span>Hajatan.ID<small>Panel Admin</small></span></a><nav>' + nav +
       '<a href="#/admin-password" data-m="admin-password">' + ik('lockrot') + '<span>Ganti Password</span></a></nav>' +
       '<div class="bottom"><button class="sa" id="btn-keluar-a">' + ik('logout') + '<span>Keluar</span></button></div></aside><div class="scrim" id="scrim"></div>' +
       '<div class="amain"><header class="atop"><button class="btn-ic ham" id="ham" aria-label="Menu">' + ik('menu') + '</button><h1 id="a-judul">Dashboard</h1>' +

@@ -562,3 +562,19 @@ img { max-width: 100%; display: block; }
 .qris-adm .qprev canvas { width: 100%; height: auto; image-rendering: pixelated; background: #fff; border-radius: 8px; }
 .ta.mono { font: 400 12.5px/1.5 var(--mono); word-break: break-all; }
 @media (max-width: 900px) { .qris-adm { grid-template-columns: 1fr; } .qris-adm .qprev { max-width: 260px; margin: 0 auto; } }
+
+/* ---------- Logo Hajatan.ID (v1.2.0) ---------- */
+.logo-full { display: block; height: auto; }
+.nav-logo { width: 214px; }
+.nav-pub .in-w { height: 76px; }
+.nav-pub .brand { gap: 0; }
+.auth-logo { display: flex !important; justify-content: center; margin: 0 auto 18px; }
+.auth-logo .logo-full { width: min(240px, 80%); }
+.logo-mark { display: block; width: 100%; height: 100%; object-fit: contain; }
+.th-brand .th-mark { width: 34px; height: 34px; flex: none; }
+.mark-chip { width: 38px; height: 38px; border-radius: 10px; background: #fff; padding: 3px; display: grid; place-items: center; flex: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.side .brand { display: flex; align-items: center; gap: 10px; line-height: 1.1; }
+.side .brand small { display: block; font: 500 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-btn); margin-top: 3px; }
+.foot .brand { display: inline-flex; align-items: center; gap: 10px; }
+.phone .ph-h .ph-mark { width: 18px; height: 18px; }
+@media (max-width: 640px) { .nav-logo { width: 150px; } .nav-pub .in-w { height: 64px; } }

@@ -104,6 +104,11 @@ var IKON = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
 };
+/* logo Hajatan.ID */
+function logoPenuh(cls, lebar) {
+  return '<img class="logo-full ' + (cls || '') + '" src="ikon/logo-hajatan-480.webp" srcset="ikon/logo-hajatan-480.webp 480w, ikon/logo-hajatan-900.webp 900w" sizes="' + (lebar || 240) + 'px" width="480" height="140" alt="Hajatan.ID — Buku Tamu Digital untuk Setiap Momen Istimewa" decoding="async">';
+}
+function logoIkon(cls) { return '<img class="logo-mark ' + (cls || '') + '" src="ikon/logo-mark-96.webp" srcset="ikon/logo-mark-96.webp 96w, ikon/logo-mark-192.webp 192w" sizes="40px" width="96" height="96" alt="" aria-hidden="true" decoding="async">'; }
 function ik(n, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (IKON[n] || '') + '</svg>'; }
 
 /* ---------- UI: progres, toast, modal, menu ---------- */
