@@ -175,8 +175,8 @@ Router.daftar('admin-bayar', {
     box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px"><h3 style="font-size:22px">Detail Bukti Transfer</h3>' + chipBayar(p.status) + '</div>' +
       '<div class="viewer" id="ab-view"><div class="sk" style="position:absolute;inset:0;border-radius:12px;opacity:.15"></div><span style="color:#ddd;position:relative" class="small">Memuat bukti…</span></div>' +
       '<div class="meta-grid"><div><div class="ml">Username</div><div class="mv mono">@' + esc(p.username) + '</div></div><div><div class="ml">Nama Acara</div><div class="mv">' + esc(p.nama_acara) + '</div></div>' +
-      '<div><div class="ml">Nominal</div><div class="mv mono">' + rp(p.nominal) + '</div></div><div><div class="ml">Nama Pengirim</div><div class="mv">' + esc(p.nama_pengirim) + '</div></div>' +
-      '<div><div class="ml">Bank Pengirim</div><div class="mv">' + esc(p.bank_pengirim) + '</div></div><div><div class="ml">Waktu Pengajuan</div><div class="mv mono">' + tglJam(p.created_at) + '</div></div>' +
+      '<div><div class="ml">Nominal (cocokkan persis di mutasi)</div><div class="mv mono" style="font-size:18px;color:var(--em-d)">' + rp(p.nominal) + '</div></div><div><div class="ml">Nama Pengirim</div><div class="mv">' + esc(p.nama_pengirim) + '</div></div>' +
+      '<div><div class="ml">Metode / Dibayar dari</div><div class="mv">' + (/^QRIS/.test(p.bank_pengirim) ? '<span class="chip c-info" style="margin-right:6px">QRIS</span>' + esc(String(p.bank_pengirim).replace(/^QRIS( · )?/, '') || '-') : esc(p.bank_pengirim)) + '</div></div><div><div class="ml">Waktu Pengajuan</div><div class="mv mono">' + tglJam(p.created_at) + '</div></div>' +
       (p.status === 'DITOLAK' ? '<div style="grid-column:1/-1"><div class="ml">Alasan Penolakan</div><div class="mv">' + esc(p.catatan_admin) + '</div></div>' : '') + '</div>' +
       (p.status === 'MENUNGGU' ? '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-pri btn-lg" style="flex:3;min-width:200px" data-ok>' + ik('checkc') + 'SETUJUI → Jadikan PRO</button><button class="btn btn-bad-out btn-lg" style="flex:1;min-width:120px" data-no>TOLAK</button></div>' : '');
     Q('admin.bukti', { id: p.id }, { ttl: 864e5 }).then(function (b) {
@@ -188,7 +188,7 @@ Router.daftar('admin-bayar', {
     }).catch(function (er) { var v = $('#ab-view', ctx.el); if (v) v.innerHTML = '<div class="pdf-note">' + ik('alert') + '<p>' + esc(er.message) + '</p></div>'; });
     var ok = $('[data-ok]', box), no = $('[data-no]', box);
     if (ok) ok.onclick = function () {
-      UI.konfirmasi({ judul: 'Setujui pembayaran @' + esc(p.username) + '?', isi: 'Pastikan dana ' + rp(p.nominal) + ' sudah masuk ke rekening. Akun akan langsung menjadi PRO.', ya: 'Setujui', ikon: { n: 'checkc', warna: '#1E7B4F', latar: '#E3F3EA' } }).then(function (y) {
+      UI.konfirmasi({ judul: 'Setujui pembayaran @' + esc(p.username) + '?', isi: 'Cek 3 hal di mutasi rekening / aplikasi merchant (bukan hanya screenshot): nominal persis <b>' + rp(p.nominal) + '</b>, waktu transaksi, dan dana benar-benar masuk. Akun akan langsung menjadi PRO.', ya: 'Setujui', ikon: { n: 'checkc', warna: '#1E7B4F', latar: '#E3F3EA' } }).then(function (y) {
         if (!y) return;
         UI.sibuk(ok, true);
         T('admin.verify', { id: p.id, approve: true }, { sesudah: [['admin.payments', {}], ['admin.dash', {}]] })
@@ -229,7 +229,9 @@ Router.daftar('admin-setelan', {
   akses: 'a', shell: 'admin', judul: 'Pengaturan', kerangka: 'kartu',
   muat: function () { return [['admin.settings', {}]]; },
   render: function (ctx) {
-    return Q('admin.settings', {}).then(function (s) {
+    var mesin = muatSkrip('js/qris.js?v=' + (CFG.VERSI || '1')).catch(function () { return null; });
+    return Promise.all([Q('admin.settings', {}), mesin]).then(function (hasil) {
+      var s = hasil[0];
       if (ctx.basi()) return;
       var wa = String(s.wa_admin || '').replace(/^62/, '');
       ctx.el.innerHTML = '<form id="f-set" novalidate style="max-width:1040px">' +
@@ -241,16 +243,46 @@ Router.daftar('admin-setelan', {
         '<div class="field"><label>Nama Bank</label><input class="in" name="nama_bank" value="' + esc(s.nama_bank) + '"></div>' +
         '<div class="field"><label>Nomor Rekening</label><input class="in mono" name="no_rekening" value="' + esc(s.no_rekening) + '"></div></div>' +
         '<div class="field"><label>Atas Nama</label><input class="in" name="atas_nama" value="' + esc(s.atas_nama) + '"></div></div>' +
+        '<div class="card set-card"><div class="sh"><span class="si">' + ik('grid') + '</span><h3>QRIS Dinamis</h3><span class="chip ' + (s.qris_statis ? 'c-ok' : 'c-mut') + '" style="margin-left:auto">' + (s.qris_statis ? 'Aktif' : 'Nonaktif') + '</span></div>' +
+        '<div class="qris-adm"><div><div class="field"><label>Teks QRIS Statis resmi milik usaha Anda</label><textarea class="ta mono" name="qris_statis" rows="4" spellcheck="false" placeholder="00020101021126…6304XXXX">' + esc(s.qris_statis || '') + '</textarea>' +
+        '<span class="help">Tempel hasil scan QRIS Statis (teks diawali <span class="mono">000201</span>). Kosongkan untuk menonaktifkan QRIS — tenant hanya melihat transfer bank.</span></div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:-4px 0 14px"><label class="btn btn-sec btn-sm" style="cursor:pointer">' + ik('upload', 'ic-sm') + 'Baca dari gambar QRIS<input type="file" accept="image/*" data-baca-qr class="sr"></label><button type="button" class="btn btn-ghost btn-sm" data-hapus-qr>' + ik('x', 'ic-sm') + 'Kosongkan</button></div>' +
+        '<div id="qr-info"></div>' +
+        '<label class="chk" style="margin-top:14px"><input type="checkbox" name="kode_unik"' + (s.kode_unik ? ' checked' : '') + '> <span>Tambahkan <b>kode unik Rp 1–499</b> ke nominal tiap tenant (mis. Rp ' + angka(s.biaya_pro) + ' → Rp ' + angka(s.biaya_pro + 123) + ') agar setiap pembayaran mudah dicocokkan dengan mutasi.</span></label></div>' +
+        '<div class="qprev" id="qr-prev"></div></div></div>' +
         '<div class="card set-card"><div class="sh"><span class="si">' + ik('head') + '</span><h3>Kontak Admin</h3></div>' +
         '<div class="field" style="max-width:520px"><label>Nomor WhatsApp Admin</label><div class="grp"><span class="add">+62</span><input class="in mono" name="wa_admin" inputmode="tel" value="' + esc(wa) + '"></div><span class="help">Digunakan untuk konfirmasi pembayaran dan bantuan lupa password tenant.</span></div></div>' +
         '<div class="sticky-act"><span class="small muted">Tersimpan di Google Sheets (tab Settings)</span><span class="sp"></span><button type="button" class="btn btn-sec" data-batal>Batal</button><button class="btn btn-pri" type="submit">Simpan Pengaturan</button></div></form>';
       var f = $('#f-set', ctx.el);
       UI.rupiahInput($('[name=biaya_pro]', f));
+      var ta = $('[name=qris_statis]', f);
+      var cekQris = function () {
+        var info = $('#qr-info', ctx.el), prev = $('#qr-prev', ctx.el), v = ta.value.trim();
+        if (!window.QRIS) { info.innerHTML = ''; prev.innerHTML = ''; return; }
+        if (!v) { info.innerHTML = '<div class="alert a-info">' + ik('info') + '<span>QRIS belum diatur. Tenant membayar lewat transfer bank.</span></div>'; prev.innerHTML = '<p class="small muted" style="padding:30px 6px">Pratinjau QR uji muncul di sini.</p>'; return; }
+        var i = QRIS.info(v);
+        if (!i.ok) { info.innerHTML = '<div class="alert a-bad">' + ik('alertc') + '<span>' + esc(i.pesan) + '</span></div>'; prev.innerHTML = ''; return; }
+        info.innerHTML = '<div class="alert a-ok">' + ik('checkc') + '<span><b>QRIS valid</b> · Merchant: <b>' + esc(i.nama) + '</b>' + (i.kota ? ' · ' + esc(i.kota) : '') + (i.nmid ? '<br><span class="mono xs">NMID ' + esc(i.nmid) + '</span>' : '') +
+          (i.jenis === 'dinamis' ? '<br><span class="xs">Catatan: yang ditempel QRIS dinamis bernominal; nominalnya akan diganti otomatis.</span>' : '') + '</span></div>';
+        prev.innerHTML = '';
+        try { prev.appendChild(QRIS.kanvas(QRIS.keDinamis(v, 1000), 220)); } catch (e) { }
+        prev.insertAdjacentHTML('beforeend', '<p class="xs" style="margin-top:8px"><b>QR uji Rp 1.000</b><br><span class="muted">Scan dengan HP: pastikan nama merchant &amp; rekening tujuan milik Anda. Tidak perlu dibayar.</span></p>');
+      };
+      ta.addEventListener('input', debounce(cekQris, 150));
+      $('[data-hapus-qr]', f).onclick = function () { ta.value = ''; cekQris(); };
+      $('[data-baca-qr]', f).addEventListener('change', function (e) {
+        var file = e.target.files[0]; if (!file || !window.QRIS) return;
+        QRIS.bacaGambar(file).then(function (teks) { ta.value = teks; cekQris(); UI.toast('QRIS terbaca dari gambar', 'ok'); })
+          .catch(function (er) { UI.toast(er.message, 'warn'); });
+        e.target.value = '';
+      });
+      cekQris();
       $('[data-batal]', f).onclick = function () { Router.segarkanDiam(); };
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var d = UI.dataForm(f), btn = $('[type=submit]', f);
         UI.sibuk(btn, true, 'Menyimpan…');
+        d.kode_unik = d.kode_unik ? '1' : '0';
         T('admin.saveSettings', d, { sesudah: [['admin.settings', {}]] }).then(function (baru) {
           if (Sesi.set) Object.assign(Sesi.set, baru);
           UI.toast('Pengaturan tersimpan', 'ok'); Router.segarkanDiam();

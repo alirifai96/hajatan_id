@@ -547,3 +547,18 @@ img { max-width: 100%; display: block; }
   @page { size: A4 portrait; margin: 14mm; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- QRIS Dinamis (v1.1.0) ---------- */
+.qris-card { padding: 20px; margin-bottom: 14px; text-align: center; border: 2px solid var(--em); }
+.qris-card .qh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; text-align: left; }
+.qlogo { font: 800 17px var(--sans); letter-spacing: .06em; color: #fff; background: #111; padding: 4px 10px; border-radius: 6px; flex: none; }
+.qbox { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; justify-content: center; margin: 0 auto 12px; max-width: 280px; }
+.qbox canvas { image-rendering: pixelated; display: block; }
+.qris-card .qm { font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+.qris-card .qn { font: 600 30px var(--mono); color: var(--em-d); margin: 4px 0 2px; }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.qris-adm { display: grid; grid-template-columns: 1fr 220px; gap: 20px; align-items: start; }
+.qris-adm .qprev { text-align: center; border: 1px dashed var(--line); border-radius: 12px; padding: 12px; background: var(--cream-3); }
+.qris-adm .qprev canvas { width: 100%; height: auto; image-rendering: pixelated; background: #fff; border-radius: 8px; }
+.ta.mono { font: 400 12.5px/1.5 var(--mono); word-break: break-all; }
+@media (max-width: 900px) { .qris-adm { grid-template-columns: 1fr; } .qris-adm .qprev { max-width: 260px; margin: 0 auto; } }

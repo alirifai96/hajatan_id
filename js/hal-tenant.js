@@ -20,8 +20,9 @@ function htmlKuota(i) {
     (i.hampir && !i.penuh ? '<p class="xs" style="margin-top:8px;color:var(--warn-ink)">Kuota hampir habis. <a href="#/upgrade" class="link" style="font-size:12px">Upgrade ke Pro</a></p>' : '') + '</div>';
 }
 function pesanWaPro() {
-  var me = Sesi.me || {}, st = Data.intip('pay.status', {});
-  return 'Assalamualaikum Admin Hajatan.ID, saya sudah transfer upgrade Pro. Username: ' + me.username + ', Acara: ' + me.nama_acara + ', Nominal: ' + rp((st && st.nominal) || (Sesi.set && Sesi.set.biaya_pro)) + ', Nama pengirim: ' + (HST.namaPengirim || '___');
+  var me = Sesi.me || {}, st = Data.intip('pay.status', {}), s = Sesi.set || {};
+  var nom = (st && st.status === 'MENUNGGU' && st.nominal) || s.nominal_pro || s.biaya_pro;
+  return 'Assalamualaikum Admin Hajatan.ID, saya sudah bayar upgrade Pro via ' + (HST.metodeBayar === 'QRIS' ? 'QRIS' : 'transfer bank') + '. Username: ' + me.username + ', Acara: ' + me.nama_acara + ', Nominal: ' + rp(nom) + ', Nama pengirim: ' + (HST.namaPengirim || '___');
 }
 
 /* ---------------- CATAT TAMU (W-05) ---------------- */
@@ -338,33 +339,67 @@ Router.daftar('upgrade', {
   akses: 't', shell: 'tenant', judul: 'Upgrade ke Pro', kerangka: 'kartu',
   muat: function () { return [['pay.status', {}]]; },
   render: function (ctx) {
-    var self = this;
-    return Q('pay.status', {}).catch(function () { return Data.intip('pay.status', {}) || null; }).then(function (st) { if (!ctx.basi()) self.gambar(ctx, st); });
+    var self = this, s = Sesi.set || {};
+    var mesin = s.qris_statis ? muatSkrip('js/qris.js?v=' + (CFG.VERSI || '1')).catch(function () { return null; }) : Promise.resolve();
+    var status = Q('pay.status', {}).catch(function () { return Data.intip('pay.status', {}) || null; });
+    return Promise.all([status, mesin]).then(function (h) { if (!ctx.basi()) self.gambar(ctx, h[0]); });
   },
   gambar: function (ctx, st) {
     var me = Sesi.me || {}, s = Sesi.set || {}, pro = me.paket === 'PRO';
     var menunggu = st && st.status === 'MENUNGGU', ditolak = st && st.status === 'DITOLAK';
+    var nominal = +s.nominal_pro || +s.biaya_pro || 0, kode = +s.kode || 0;
+    // QRIS Dinamis: nominal terkunci, dibuat di perangkat dari QRIS Statis resmi milik admin
+    var qris = null, infoQ = null;
+    if (s.qris_statis && window.QRIS) { try { infoQ = QRIS.info(s.qris_statis); qris = infoQ.ok ? QRIS.keDinamis(s.qris_statis, nominal) : null; } catch (e) { qris = null; } }
+    var metode = HST.metodeBayar = qris ? (HST.metodeBayar || 'QRIS') : 'Transfer';
     var h = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><a class="btn-ic" href="#/akun" aria-label="Kembali">' + ik('arrowl') + '</a><h2 style="font-size:24px">Upgrade ke Pro</h2></div>';
     if (pro) {
       ctx.el.innerHTML = h + '<div class="status-b a-ok" style="border:1px solid #BFE3CF">' + ik('checkc', 'ic-lg') + '<div><h4>Akun Anda sudah PRO</h4><p>Tamu tanpa batas &amp; ekspor Excel/PDF berkop sudah aktif.</p></div></div><a class="btn btn-pri btn-block btn-lg" href="#/tamu">' + ik('download') + 'Ke Daftar Tamu &amp; Ekspor</a>';
       return;
     }
     var statusH = '';
-    if (menunggu) statusH = '<div class="status-b" style="background:#FFE9A6;border:1px solid #F2C94C">' + ik('hour', 'ic-lg') + '<div><h4>Menunggu Verifikasi</h4><p>Tim kami sedang memeriksa bukti transfer Anda (' + rp(st.nominal) + ', ' + tglJam(st.created_at) + ').</p></div></div>';
-    if (ditolak) statusH = '<div class="status-b" style="background:#FFD9D5;border:1px solid #F3B1AA;color:#8F1B12">' + ik('alertc', 'ic-lg') + '<div><h4>Ditolak: ' + esc(st.catatan || '-') + '</h4><p>Silakan unggah ulang bukti transfer yang benar di bawah ini.</p></div></div>';
+    if (menunggu) statusH = '<div class="status-b" style="background:#FFE9A6;border:1px solid #F2C94C">' + ik('hour', 'ic-lg') + '<div><h4>Menunggu Verifikasi</h4><p>Admin sedang mencocokkan pembayaran Anda (' + rp(st.nominal) + ', ' + tglJam(st.created_at) + ') dengan mutasi rekening.</p></div></div>';
+    if (ditolak) statusH = '<div class="status-b" style="background:#FFD9D5;border:1px solid #F3B1AA;color:#8F1B12">' + ik('alertc', 'ic-lg') + '<div><h4>Ditolak: ' + esc(st.catatan || '-') + '</h4><p>Silakan unggah ulang bukti pembayaran yang benar di bawah ini.</p></div></div>';
+    var catKode = kode ? '<p class="xs muted" style="margin-top:8px">' + ik('info', 'ic-sm') + ' Termasuk kode unik <b class="mono">Rp ' + angka(kode) + '</b> agar pembayaran Anda mudah dicocokkan admin. Bayar <b>persis</b> sesuai nominal.</p>' : '';
+    var tab = qris ? '<div class="seg" style="display:flex;margin-bottom:14px"><button type="button" data-metode="QRIS" class="' + (metode === 'QRIS' ? 'on' : '') + '" style="flex:1">' + ik('grid', 'ic-sm') + ' QRIS</button><button type="button" data-metode="Transfer" class="' + (metode === 'Transfer' ? 'on' : '') + '" style="flex:1">' + ik('bank', 'ic-sm') + ' Transfer Bank</button></div>' : '';
+    var kartuQris = qris ? '<div class="card qris-card" style="' + (metode === 'QRIS' ? '' : 'display:none') + '">' +
+      '<div class="qh"><span class="qlogo">QRIS</span><span class="small muted">Bisa dibayar dengan semua m-banking &amp; e-wallet</span></div>' +
+      '<div class="qbox" id="qr-box" role="img" aria-label="Kode QRIS pembayaran ' + rp(nominal) + '"></div>' +
+      '<div class="qm">' + esc(infoQ.nama) + (infoQ.kota ? ' · ' + esc(infoQ.kota) : '') + '</div>' +
+      '<div class="qn mono">' + rp(nominal) + '</div><p class="xs muted">Nominal sudah terkunci — tinggal scan &amp; bayar.</p>' + catKode +
+      '<button type="button" class="btn btn-sec btn-block" data-unduh-qr style="margin-top:14px">' + ik('download', 'ic-sm') + 'Unduh QRIS (PNG)</button>' +
+      '<p class="xs muted" style="margin-top:8px;text-align:center">Bayar dari HP ini? Unduh gambar, lalu pilih <b>Scan dari Galeri / Upload QR</b> di aplikasi bank atau e-wallet Anda.</p></div>' : '';
+    var kartuBank = '<div class="bank" id="kartu-bank" style="' + (metode === 'Transfer' ? '' : 'display:none') + '"><div class="bh">' + ik('bank') + esc(s.nama_bank) + '<span class="small" style="margin-left:auto;font:400 13px var(--sans);color:#CFE0D6">a.n. ' + esc(s.atas_nama) + '</span></div>' +
+      '<div class="br"><div><div class="bl">Nomor Rekening</div><div class="bv">' + esc(s.no_rekening) + '</div></div><button class="btn-copy" data-salin="' + esc(String(s.no_rekening).replace(/\D/g, '')) + '">' + ik('copy', 'ic-sm') + 'Salin</button></div>' +
+      '<div class="br"><div><div class="bl">Nominal Transfer (persis)</div><div class="bv">' + rp(nominal) + '</div></div><button class="btn-copy" data-salin="' + nominal + '">' + ik('copy', 'ic-sm') + 'Salin</button></div>' +
+      (kode ? '<p class="xs" style="color:#CFE0D6;position:relative;z-index:1">Termasuk kode unik Rp ' + angka(kode) + ' untuk memudahkan pencocokan.</p>' : '') + '</div>';
+    var lblBank = metode === 'QRIS' ? 'Dibayar dari aplikasi (opsional)' : 'Bank Pengirim';
+    var phBank = metode === 'QRIS' ? 'Contoh: DANA / GoPay / BCA mobile' : 'Contoh: BCA / Mandiri / BRI';
     ctx.el.innerHTML = h + statusH +
       '<div class="card pro-card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="chip c-pro">' + ik('award', 'ic-sm') + 'PRO</span><span class="small muted">Sekali bayar / acara</span></div><div class="pp" style="margin:10px 0 12px">' + rp(s.biaya_pro) + '</div><hr class="hairline" style="margin:0 0 12px">' +
       '<div style="display:flex;flex-direction:column;gap:8px;font-size:15px"><span style="display:flex;gap:10px;align-items:center"><span class="chip c-ok" style="width:24px;padding:0;justify-content:center">' + ik('check', 'ic-sm') + '</span>Tamu tanpa batas</span><span style="display:flex;gap:10px;align-items:center"><span class="chip c-ok" style="width:24px;padding:0;justify-content:center">' + ik('check', 'ic-sm') + '</span>Ekspor Excel &amp; PDF berkop</span></div></div>' +
-      '<div class="bank"><div class="bh">' + ik('bank') + esc(s.nama_bank) + '<span class="small" style="margin-left:auto;font:400 13px var(--sans);color:#CFE0D6">a.n. ' + esc(s.atas_nama) + '</span></div>' +
-      '<div class="br"><div><div class="bl">Nomor Rekening</div><div class="bv">' + esc(s.no_rekening) + '</div></div><button class="btn-copy" data-salin="' + esc(String(s.no_rekening).replace(/\D/g, '')) + '">' + ik('copy', 'ic-sm') + 'Salin</button></div>' +
-      '<div class="br"><div><div class="bl">Nominal Transfer</div><div class="bv">' + rp(s.biaya_pro) + '</div></div><button class="btn-copy" data-salin="' + (+s.biaya_pro || 0) + '">' + ik('copy', 'ic-sm') + 'Salin</button></div></div>' +
+      (menunggu ? '' : tab + kartuQris + kartuBank) +
       (menunggu ? '<a class="btn btn-out btn-block btn-lg" target="_blank" rel="noopener" href="' + waLink(s.wa_admin, pesanWaPro()) + '">' + ik('msg') + 'Konfirmasi ke Admin via WhatsApp</a>' :
-        '<div class="card card-p"><h3 style="font-size:20px;margin-bottom:16px">Konfirmasi Pembayaran</h3><form id="f-up" novalidate>' +
-        '<div class="field"><label>Nama Pengirim</label><input class="in" name="nama_pengirim" maxlength="100" placeholder="Contoh: Budi Santoso" value="' + esc(HST.namaPengirim || '') + '"></div>' +
-        '<div class="field"><label>Bank Pengirim</label><input class="in" name="bank_pengirim" maxlength="60" placeholder="Contoh: BCA / Mandiri / BRI"></div>' +
-        '<div class="field"><label>Bukti Transfer</label><label class="drop" id="up-drop"><input type="file" name="file" accept="image/jpeg,image/png,application/pdf" class="sr"><span class="di">' + ik('upload') + '</span><span id="up-lbl">Unggah Bukti Transfer (JPG/PNG/PDF, maks 2 MB)</span></label></div>' +
-        '<button class="btn btn-pri btn-block btn-lg" type="submit">' + ik('send') + 'Kirim Bukti Transfer</button>' +
+        '<div class="card card-p"><h3 style="font-size:20px;margin-bottom:6px">Konfirmasi Pembayaran</h3><p class="small muted" style="margin-bottom:16px">Setelah membayar, kirim bukti agar admin dapat mencocokkan dengan mutasi.</p><form id="f-up" novalidate>' +
+        '<div class="field"><label>Nama Pengirim</label><input class="in" name="nama_pengirim" maxlength="100" placeholder="Nama pemilik rekening / akun e-wallet" value="' + esc(HST.namaPengirim || '') + '"></div>' +
+        '<div class="field"><label id="lbl-bank">' + lblBank + '</label><input class="in" name="bank_pengirim" maxlength="60" placeholder="' + phBank + '"></div>' +
+        '<div class="field"><label>Bukti Pembayaran</label><label class="drop" id="up-drop"><input type="file" name="file" accept="image/jpeg,image/png,application/pdf" class="sr"><span class="di">' + ik('upload') + '</span><span id="up-lbl">Unggah screenshot bukti bayar (JPG/PNG/PDF, maks 2 MB)</span></label></div>' +
+        '<button class="btn btn-pri btn-block btn-lg" type="submit">' + ik('send') + 'Kirim Bukti Pembayaran</button>' +
         '<a class="btn btn-sec btn-block btn-lg" style="margin-top:10px" target="_blank" rel="noopener" data-wa href="#">' + ik('msg') + 'Konfirmasi ke Admin via WhatsApp</a></form></div>');
+    var self = this;
+    if (qris && !menunggu) {
+      var box = $('#qr-box', ctx.el);
+      try { var cv = QRIS.kanvas(qris, 300, '#111111'); cv.style.width = '100%'; cv.style.maxWidth = '260px'; cv.style.height = 'auto'; box.appendChild(cv); }
+      catch (e) { box.innerHTML = '<p class="small muted">QRIS gagal dibuat. Gunakan Transfer Bank.</p>'; }
+      ctx.on('click', '[data-unduh-qr]', function () {
+        var a = document.createElement('a');
+        a.href = QRIS.kartuPng(qris, infoQ.nama, rp(nominal), 'Upgrade Pro · ' + (me.username || ''));
+        a.download = 'QRIS-HajatanID-' + (me.username || 'pro') + '-' + nominal + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        UI.toast('Gambar QRIS tersimpan. Buka aplikasi bank → Scan dari Galeri.', 'ok');
+      });
+      ctx.on('click', '[data-metode]', function (e, b) { if (HST.metodeBayar !== b.dataset.metode) { HST.metodeBayar = b.dataset.metode; self.gambar(ctx, st); } });
+    }
     ctx.on('click', '[data-salin]', function (e, b) { salin(b.dataset.salin); });
     var f = $('#f-up', ctx.el); if (!f) return;
     var berkas = null;
@@ -379,19 +414,19 @@ Router.daftar('upgrade', {
         var old = $('img', drop); if (old) old.remove();
         if (b.mime !== 'application/pdf') { var img = new Image(); img.src = 'data:' + b.mime + ';base64,' + b.data; drop.insertBefore(img, lbl); }
         lbl.innerHTML = '<b>' + esc(file.name) + '</b> · ' + Math.round(b.data.length * 0.75 / 1024) + ' KB <span class="link" style="font-size:12px">Ganti</span>';
-      }).catch(function (er) { berkas = null; lbl.textContent = 'Unggah Bukti Transfer (JPG/PNG/PDF, maks 2 MB)'; UI.toast(er.message, 'err'); });
+      }).catch(function (er) { berkas = null; lbl.textContent = 'Unggah screenshot bukti bayar (JPG/PNG/PDF, maks 2 MB)'; UI.toast(er.message, 'err'); });
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var d = UI.dataForm(f), fe = {};
+      var d = UI.dataForm(f), fe = {}, viaQris = HST.metodeBayar === 'QRIS';
       if (d.nama_pengirim.trim().length < 2) fe.nama_pengirim = 'Nama pengirim wajib diisi.';
-      if (d.bank_pengirim.trim().length < 2) fe.bank_pengirim = 'Bank pengirim wajib diisi.';
-      if (!berkas) fe.file = 'Unggah bukti transfer terlebih dahulu.';
+      if (!viaQris && d.bank_pengirim.trim().length < 2) fe.bank_pengirim = 'Bank pengirim wajib diisi.';
+      if (!berkas) fe.file = 'Unggah bukti pembayaran terlebih dahulu.';
       if (Object.keys(fe).length) return UI.galat(f, { fields: fe });
       var btn = $('[type=submit]', f); UI.sibuk(btn, true, 'Mengirim…');
-      T('pay.submit', { nama_pengirim: d.nama_pengirim.trim(), bank_pengirim: d.bank_pengirim.trim(), file: berkas }, { sesudah: [['pay.status', {}]], batasMs: 90000 })
+      T('pay.submit', { metode: viaQris ? 'QRIS' : 'Transfer', nama_pengirim: d.nama_pengirim.trim(), bank_pengirim: d.bank_pengirim.trim(), file: berkas }, { sesudah: [['pay.status', {}]], batasMs: 90000 })
         .then(function () { UI.toast('Bukti terkirim. Silakan konfirmasi ke admin via WhatsApp.', 'ok'); Router.segarkanDiam(); })
-        .catch(function (er) { UI.sibuk(btn, false); UI.galat(f, er.code === 'JARINGAN' ? { message: 'Perlu koneksi internet untuk mengirim bukti transfer.' } : er); });
+        .catch(function (er) { UI.sibuk(btn, false); UI.galat(f, er.code === 'JARINGAN' ? { message: 'Perlu koneksi internet untuk mengirim bukti pembayaran.' } : er); });
     });
   }
 });
