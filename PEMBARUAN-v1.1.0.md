@@ -1,5 +1,7 @@
 # Pembaruan Hajatan.ID v1.1.0 — QRIS Dinamis untuk Upgrade Pro
 
+> **v1.1.1:** tombol **Baca dari gambar QRIS** kini bekerja di semua browser (Chrome/Edge desktop, Firefox, Safari), tidak hanya Chrome Android. Untuk memperbarui dari v1.1.0: salin `js/qris.js`, `index.html`, dan `sw.js`, lalu ubah `VERSI` di `js/config.js` Anda menjadi `'1.1.1'`. Backend tidak berubah.
+
 ## Apa yang baru
 - **QRIS Dinamis** di halaman Upgrade ke Pro. Nominal sudah terkunci di dalam QR, jadi tenant tinggal scan dan bayar dengan m-banking atau e-wallet apa pun. Uang masuk 100% ke rekening pemilik QRIS Statis (admin), **tanpa payment gateway dan tanpa biaya tambahan** selain MDR bank.
 - **Kode unik Rp 1–499 per tenant** (bisa dimatikan). Contohnya Rp 50.000 menjadi Rp 50.410, sehingga setiap dana masuk langsung ketahuan milik tenant siapa.
@@ -41,7 +43,7 @@ Tunggu 1–2 menit, buka situs, lalu tekan **Ctrl+Shift+R**.
 1. Siapkan **QRIS Statis resmi atas nama usaha Anda sendiri** (dari bank atau DANA Bisnis, GoPay Merchant, dll).
 2. Masuk sebagai admin → **Pengaturan → QRIS Dinamis**.
 3. Isi teks QRIS dengan salah satu cara:
-   - **Baca dari gambar QRIS**: pilih foto/screenshot QRIS (berfungsi di Chrome Android dan sebagian browser), atau
+   - **Baca dari gambar QRIS**: pilih foto, screenshot, atau file gambar QRIS (berfungsi di semua browser), atau
    - **Tempel teks mentah**: scan QRIS dengan aplikasi pemindai yang punya fitur *Lihat teks mentah / Show raw content*. Teksnya diawali `000201` dan diakhiri `6304XXXX`.
 4. Pastikan muncul **✓ QRIS valid · Merchant: NAMA USAHA ANDA**.
 5. **Scan QR uji Rp 1.000** di sebelah kanan dengan HP Anda. Pastikan nama penerima yang muncul adalah usaha Anda. Tidak perlu dibayar.
